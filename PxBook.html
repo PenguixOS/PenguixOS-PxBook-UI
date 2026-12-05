@@ -105,6 +105,22 @@ button,input,textarea{font-family:inherit}
 .ttt:hover{background:var(--line)}
 .term{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.5}
 .su-title{font-size:28px;font-weight:800;letter-spacing:-.4px}
+.tm-head{display:flex;align-items:center;gap:14px;margin-top:2px}
+.tm-logo{width:58px;height:58px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.tm-box{width:600px;max-width:92%;height:300px;overflow-y:auto;box-sizing:border-box;padding:16px 20px;border-radius:20px;text-align:left;font-size:13.5px;line-height:1.55;background:rgba(255,255,255,0.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16),inset 0 1px 0 rgba(255,255,255,0.22);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.tm-box:focus-visible{outline:2px solid var(--acc)}
+.tm-box p{margin:6px 0 12px 40px;opacity:.88}
+.tm-box .tm-sm{font-size:11.5px;letter-spacing:.04em;opacity:.65}
+.tm-sec{display:flex;align-items:center;gap:12px;margin-top:4px}
+.tm-sec b{display:block;font-size:14.5px}.tm-sec em{display:block;font-style:normal;font-size:11.5px;opacity:.65;font-weight:700}
+.tm-n{width:28px;height:28px;border-radius:9px;flex:none;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--acc);color:#0B1A2E}
+.tm-sec.warn .tm-n{background:#FFB020}
+.tm-note{font-size:12px;opacity:.7;max-width:560px}
+.tm-agree{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;background:rgba(255,255,255,0.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.14)}
+.tm-agree:focus-visible{outline:2px solid var(--acc)}
+.tm-cb{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.6)}
+.tm-agree.on{box-shadow:inset 0 0 0 2px var(--acc)}.tm-agree.on .tm-cb{background:var(--acc);color:#0B1A2E;box-shadow:none}
+
 .su-sub{font-size:15px;opacity:.82;max-width:430px;line-height:1.45}
 .su-inp{box-sizing:border-box;width:320px;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,0.24);background:rgba(255,255,255,0.1);color:#ffffff;padding:0 14px;font-size:16px;font-weight:600;outline:none;text-align:center;font-family:inherit}
 .su-inp::placeholder{color:rgba(255,255,255,0.6)}
@@ -4369,6 +4385,25 @@ button,input,textarea{font-family:inherit}
           </div>
         </sc-if>
 
+        <!-- NEW STEP: TERMS (u69) -->
+        <sc-if value="{{su.k.terms}}" hint-placeholder-val="{{ false }}">
+          <div class="tm-head"><img class="tm-logo" src="{{su.tmLogo}}" alt=""><div style="text-align: left"><div class="su-title" style="font-size: 26px">PenguixOS Terms</div><div class="su-sub" style="font-size: 13.5px">Please read these before you start using your PxBook.</div></div></div>
+          <div class="tm-box" tabindex="0" aria-label="PenguixOS Terms">
+            <div class="tm-sec"><span class="tm-n">A</span><div><b>PenguixOS Software License</b><em>English · PenguixOS Beta 5</em></div></div>
+            <p class="tm-sm">PENGUIXOS STUDIOS · SOFTWARE LICENSE FOR PENGUIXOS<br>For use on PenguixOS devices: PxBook, PxPC and PxPhone.</p>
+            <p>By using PenguixOS you agree to these terms. If you don’t agree, press Back and don’t use PenguixOS. You may use PenguixOS on devices you own, make it your own with themes and wallpapers, and share screenshots with your friends.</p>
+            <div class="tm-sec"><span class="tm-n">B</span><div><b>PxCloud, PxStore and accounts</b><em>Your apps and your data</em></div></div>
+            <p>PxCloud keeps your files, notes and photos in sync. Apps from PxStore are checked by PenguixOS before you download them. Plans like PenguixOS Pro ($1.99/month) and Ultra ($3.99/month) can be changed or cancelled any time.</p>
+            <div class="tm-sec"><span class="tm-n">C</span><div><b>Privacy and PxPet</b><em>Keeping your PxBook safe</em></div></div>
+            <p>PxPet, your penguin, is the PenguixOS antivirus. It checks files you download in PxBrowser and stays happy while your PxBook is clean. PenguixOS never sells your personal information.</p>
+            <div class="tm-sec warn"><span class="tm-n">!</span><div><b>Repairs and parts</b><em>Important</em></div></div>
+            <p>Only use PenguixOS chips and parts. Replacing them with Apple-made parts shows the penguixos/repair error. That repair costs $800 on a PxBook and $2,000 on a PxPC.</p>
+            <p class="tm-sm" style="text-align: center; margin-top: 10px">PenguixOS, 1982©️ · PenguixOS Studios</p>
+          </div>
+          <div class="tm-note">A copy of these terms is saved in About This PxBook and at penguixos.com/legal.</div>
+          <button class="{{su.tmCls}}" onClick="{{su.tmToggle}}" role="checkbox" aria-checked="{{su.tmOn}}"><span class="tm-cb" aria-hidden="true">{{su.tmMark}}</span>I have read and agree to the PenguixOS Terms</button>
+        </sc-if>
+
         <sc-if value="{{su.s5}}" hint-placeholder-val="{{ false }}">
           <span class="floaty" style="width: 110px; height: 110px; border-radius: 55px; background: var(--acc); color: #0B1A2E; font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 16px; box-shadow: 0 14px 34px rgba(0,0,0,0.35)">{{su.initials}}</span>
           <div class="su-title" style="font-size: 32px">You're all set, {{su.firstName}}!</div>
@@ -5188,7 +5223,7 @@ var PXB_GREET = {
   qu: { label: 'Runasimi · Quechua (Inca)', hello: 'Allillanchu' }
 };
 var PXB_LANGS = ['en', 'mn', 'bo', 'ug', 'ar', 'ru', 'qu'];
-var PXB_SETUP = ['hello', 'lang', 'name', 'pw', 'look', 'wifi', 'wall', 'done'];
+var PXB_SETUP = ['hello', 'lang', 'name', 'pw', 'look', 'wifi', 'wall', 'terms', 'done'];
 var PXB_SKIPPABLE = ['region', 'wifi', 'display', 'access', 'wall', 'dock', 'apps', 'notif', 'city', 'plan'];
 var PXB_REGIONS = [['mn', 'Mongolia', true, false], ['nz', 'New Zealand', true, false], ['cn', 'China', true, false], ['us', 'United States', false, true], ['gb', 'United Kingdom', true, false], ['other', 'Other', true, false]];
 var PXB_NETS = [['PX Home', 3, true], ['Penguin Café Free', 2, false], ['Steppe Net 5G', 3, true], ['Glacier Guest', 1, false]];
@@ -11734,7 +11769,8 @@ class Component extends DCLogic {
       back: () => this.setState({ step: Math.max(0, s.step - 1), sErr: '' }),
       onKey: (e) => { if (e.key === 'Enter') this.setupNext(); },
       showBack: s.step > 0,
-      nextLabel: s.step === 0 ? 'Get started' : PXB_SETUP[s.step] === 'done' ? 'Start using PxBook' : 'Continue',
+      nextLabel: s.step === 0 ? 'Get started' : PXB_SETUP[s.step] === 'done' ? 'Start using PxBook' : PXB_SETUP[s.step] === 'terms' ? 'Agree' : 'Continue',
+      tmOn: !!s.sTerms, tmCls: 'tm-agree' + (s.sTerms ? ' on' : ''), tmMark: s.sTerms ? '✓' : '', tmToggle: () => this.setState({ sTerms: !s.sTerms, sErr: '' }), tmLogo: PXB_PENGUIN_LOGO,
       dots: PXB_SETUP.map((x, i) => ({ style: 'display: block; height: 7px; border-radius: 4px; transition: width .3s; width: ' + (i === s.step ? 18 : 7) + 'px; background: ' + (i <= s.step ? accent : 'rgba(255,255,255,0.3)') + ';' })),
       stepNum: s.step + 1, stepTotal: PXB_SETUP.length,
       canSkip: PXB_SKIPPABLE.indexOf(PXB_SETUP[s.step]) >= 0,
@@ -13711,6 +13747,7 @@ class Component extends DCLogic {
       if (net && net[2] && (s.wifiPass || '').length < 8) { this.setState({ sErr: 'Type the Wi-Fi password (8 or more characters), or tap Set up later.' }); return; }
       this.setState({ wifiNet: s.wifiPick, wifi: true });
     }
+    if (id === 'terms' && !s.sTerms) { this.setState({ sErr: 'Please tick the box to agree to the PenguixOS Terms.' }); return; }
     if (id === 'done') { this.finishSetup(); return; }
     this.setState({ step: s.step + 1, sErr: '' });
   }
