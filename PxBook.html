@@ -76,7 +76,7 @@ button,input,textarea{font-family:inherit}
 .dock{display:flex;align-items:flex-end;gap:6px;padding:7px 10px;border-radius:22px;user-select:none;-webkit-user-select:none}
 .dk{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center}
 .dk .ic{transition:transform .2s cubic-bezier(.2,.9,.3,1.4);transform-origin:bottom center}
-.mag .dk:hover .ic{transform:scale(1.42) translateY(-6px)}
+.mag .dk{margin:0 calc((var(--s,1) - 1) * 25px);transition:margin .1s ease-out}.mag .dk .ic{transform:scale(var(--s,1));transition:transform .1s ease-out}.mag.dm-off .dk{transition:margin .3s cubic-bezier(.2,.8,.3,1)}.mag.dm-off .dk .ic{transition:transform .3s cubic-bezier(.2,.8,.3,1)}.mag .dk .tip{bottom:calc(var(--s,1) * 50px + 24px);transition:opacity .15s,bottom .1s ease-out}
 .dk:active .ic{filter:brightness(.8)}
 .tip{position:absolute;bottom:76px;background:rgba(20,24,36,0.92);color:#ffffff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 .dk:hover .tip{opacity:1}
@@ -5231,7 +5231,7 @@ var PXB_DOCK_PICKS = ['files', 'browser', 'mail', 'chat', 'photos', 'music', 'no
 function pxbHash(t) { var h = 5381; for (var i = 0; i < t.length; i++) { h = ((h << 5) + h + t.charCodeAt(i)) | 0; } return 'h' + (h >>> 0).toString(36); }
 function pxbLoad() { try { var r = window.localStorage.getItem('pxbook-account'); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 function pxbSave(a) { try { if (a) window.localStorage.setItem('pxbook-account', JSON.stringify(a)); else window.localStorage.removeItem('pxbook-account'); } catch (e) { /* storage unavailable */ } }
-var PXB_KEEP = ['dark', 'wall', 'cursor', 'magnify', 'accent', 'wifi', 'bt', 'focus', 'volume', 'bright', 'instState', 'plan', 'got', 'newsSel', 'nzCity', 'nzSaved', 'ttt', 'msgs', 'folder', 'fs', 'trashList', 'notes', 'noteSel', 'phTab', 'favs', 'track', 'prog', 'events', 'trLang', 'trIdx', 'pin', 'route', 'wxCity', 'cDisp', 'termLines', 'strokes', 'pColor', 'pSize', 'swAcc', 'todos', 'url', 'box', 'inbox', 'sent', 'contacts', 'conSel', 'steps', 'mins', 'cards', 'memMoves', 'cvCat', 'cvVal', 'cvRev', 'wins'];
+var PXB_KEEP = ['dark', 'wall', 'cursor', 'magnify', 'minFx', 'accent', 'wifi', 'bt', 'focus', 'volume', 'bright', 'instState', 'plan', 'got', 'newsSel', 'nzCity', 'nzSaved', 'ttt', 'msgs', 'folder', 'fs', 'trashList', 'notes', 'noteSel', 'phTab', 'favs', 'track', 'prog', 'events', 'trLang', 'trIdx', 'pin', 'route', 'wxCity', 'cDisp', 'termLines', 'strokes', 'pColor', 'pSize', 'swAcc', 'todos', 'url', 'box', 'inbox', 'sent', 'contacts', 'conSel', 'steps', 'mins', 'cards', 'memMoves', 'cvCat', 'cvVal', 'cvRev', 'wins'];
 function pxbLoadData() { try { var r = window.localStorage.getItem('pxbook-data'); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 function pxbSaveData(j, key) { key = key || 'pxbook-data'; try { if (j) window.localStorage.setItem(key, j); else window.localStorage.removeItem(key); return true; } catch (e) { return false; } }
 function pxbLoadKey(key) { try { var r = window.localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
@@ -6844,6 +6844,18 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    this.dockMove = (e) => {
+      if (this.dead || e.pointerType === 'touch') return;
+      const dock = document.querySelector('.dock.mag'); if (!dock) return;
+      const items = dock.querySelectorAll('.dk');
+      const r = dock.getBoundingClientRect();
+      const inside = e.clientY > r.top - 60 && e.clientY < r.bottom + 6 && e.clientX > r.left - 30 && e.clientX < r.right + 30 && !this.state.dragDock;
+      if (!inside) { if (this.dockMagOn) { this.dockMagOn = false; dock.classList.add('dm-off'); items.forEach((el) => el.style.removeProperty('--s')); } return; }
+      if (!this.dockMagOn) { this.dockMagOn = true; dock.classList.remove('dm-off'); }
+      const max = 1.9, range = 190;
+      items.forEach((el) => { const b = el.getBoundingClientRect(), d = Math.abs(e.clientX - (b.left + b.width / 2)); const sc = d >= range ? 1 : 1 + (max - 1) * (Math.cos(Math.PI * d / range) + 1) / 2; el.style.setProperty('--s', sc.toFixed(3)); });
+    };
+    window.addEventListener('pointermove', this.dockMove, true);
     this.pxuMove = (e) => { if (this.state.wins && this.state.wins.some((w) => w.id === 'meter')) this.meterSample(e.clientX, e.clientY); }; window.addEventListener('pointermove', this.pxuMove, true);
     const acc = pxbLoad();
     if (acc && acc.name) this.setState(Object.assign(this.acctPatch(acc), this.dataPatch(pxbLoadData())));
@@ -7124,6 +7136,7 @@ class Component extends DCLogic {
       const sp = ex.sp || 0;
       if (sp !== (s.space || 0) && id !== 'intel') close.space = sp; close.spFlash = sp !== (s.space || 0) ? s.spFlash + 1 : s.spFlash;
       this.setState(Object.assign(close, { wins: s.wins.map((w) => (w.id === id ? Object.assign({}, w, { min: false, z: this.z }) : w)) }));
+      if (ex.min) setTimeout(() => this.genie(id, true), 0);
       return;
     }
     const sz = PXB_SIZE[id] || [580, 420];
@@ -8972,6 +8985,56 @@ class Component extends DCLogic {
     if (used > PXU_LANE_POOL) { this.pxuSet('slot', { msg: '⚠️ Too many lanes: ' + used + ' of ' + PXU_LANE_POOL + '. Move a card to a smaller slot or remove one.' }); return; }
     this.pxuSet('slot', { applied: true, msg: '✅ Saved. The new lane setup will be used the next time the PxPC starts.' }); this.conPush('slotd', 'Saved expansion slot setup (' + used + '/' + PXU_LANE_POOL + ' lanes)', 'notice');
   }
+  genieEl(id) {
+    const a = PXB_APP[id]; if (!a) return null;
+    const b = [...document.querySelectorAll('.win .tl')].find((x) => x.getAttribute('aria-label') === 'Minimize ' + a.name);
+    return b ? b.closest('.win') : null;
+  }
+  genie(id, reverse, slow) {
+    const el = this.genieEl(id), s = this.state;
+    if (!el || s.reduceMotion || s.minFx === 'off') return false;
+    const r = el.getBoundingClientRect(), k = (r.width / (el.offsetWidth || r.width)) || 1;
+    const dk = document.querySelector('.dock .dk[data-id="' + id + '"]') || [...document.querySelectorAll('.dock .dk')].pop();
+    const dr = dk ? dk.getBoundingClientRect() : { left: r.left + r.width / 2 - 25, width: 50, top: window.innerHeight - 70 };
+    const tL = dr.left + dr.width * 0.15, tR = dr.left + dr.width * 0.85, tY = dr.top + 4;
+    const top0 = r.top, H = r.height, D = Math.max(40, tY - top0), N = 28, dur = slow ? 2600 : 560;
+    const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const prev = { clipPath: el.style.clipPath, transform: el.style.transform, opacity: el.style.opacity, willChange: el.style.willChange, pointerEvents: el.style.pointerEvents };
+    el.style.willChange = 'clip-path, transform'; el.style.pointerEvents = 'none';
+    const frame = (p) => {
+      const a = sm(p / 0.4), b = ease(Math.max(0, (p - 0.28) / 0.72));
+      const shift = b * (D + 6);
+      const c0 = top0 + H * 0.3, cD = Math.max(30, tY - c0);
+      const L = (y) => { const f = sm((y - c0) / cD) * a; return r.left + (tL - r.left) * f; };
+      const R = (y) => { const f = sm((y - c0) / cD) * a; return r.right + (tR - r.right) * f; };
+      const y0 = top0 + shift, y1 = Math.min(top0 + H + shift, tY);
+      if (y1 <= y0 + 0.5) { el.style.clipPath = 'polygon(0 0,0 0,0 0)'; return; }
+      const left = [], right = [];
+      for (let i = 0; i <= N; i++) { const y = y0 + (y1 - y0) * i / N, ly = (y - y0) / k; left.push(((L(y) - r.left) / k).toFixed(1) + 'px ' + ly.toFixed(1) + 'px'); right.push(((R(y) - r.left) / k).toFixed(1) + 'px ' + ly.toFixed(1) + 'px'); }
+      el.style.clipPath = 'polygon(' + left.concat(right.reverse()).join(',') + ')';
+      el.style.transform = 'translateY(' + (shift / k).toFixed(1) + 'px)';
+      el.style.opacity = String(1 - 0.25 * b);
+    };
+    const clean = () => { Object.keys(prev).forEach((k) => { el.style[k] = prev[k]; }); };
+    const t0 = performance.now();
+    frame(reverse ? 1 : 0);
+    const step = (now) => {
+      if (this.dead) return;
+      let p = Math.min(1, (now - t0) / dur);
+      frame(reverse ? 1 - p : p);
+      if (p < 1) requestAnimationFrame(step);
+      else if (reverse) clean();
+      else { this.genieBusy = null; this.patchWin(id, { min: true }); requestAnimationFrame(clean); }
+    };
+    requestAnimationFrame(step);
+    return true;
+  }
+  minimizeWin(id, slow) {
+    if (this.genieBusy === id) return;
+    this.genieBusy = id;
+    if (!this.genie(id, false, slow)) { this.genieBusy = null; this.patchWin(id, { min: true }); }
+  }
   iglooToggleOut(code) {
     const p = this.state.pet, out = (p.decoOut || []).slice(), k = out.indexOf(code);
     if (k >= 0) out.splice(k, 1);
@@ -10541,7 +10604,7 @@ class Component extends DCLogic {
         rz: ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].reduce((o, k) => { o[k] = (e) => this.startDrag(e, w.id, 'size', k); return o; }, {}),
         k: PXB_FIT[w.id] ? Math.max(0.55, Math.min(2.2, Math.min(w.w / PXB_FIT[w.id][0], (w.h - 38) / PXB_FIT[w.id][1]))).toFixed(3) : 1,
         close: () => this.closeApp(w.id),
-        min: () => this.patchWin(w.id, { min: true }),
+        min: (e) => this.minimizeWin(w.id, !!(e && e.shiftKey)),
         max: () => { if (this.tileHeld) { this.tileHeld = false; return; } this.toggleMax(w.id); },
         tile: (e) => { e.preventDefault(); e.stopPropagation(); this.setState({ tileMenu: w.id }); },
         tileHold: (e) => { e.stopPropagation(); clearTimeout(this.tileT); this.tileHeld = false; this.tileT = setTimeout(() => { this.tileHeld = true; this.setState({ tileMenu: w.id }); }, 450); },
@@ -10619,7 +10682,7 @@ class Component extends DCLogic {
       ].concat(spaceItems(t('Move to'), tdis ? null : (n) => this.moveToSpace(top, n), (n) => !!tw && (tw.sp || 0) === n)).concat([
         { sep: true },
         { label: inDock ? 'Remove from Dock' : 'Keep in Dock', dis: tdis, act: TA((id) => this.toggleDock(id)) },
-        { label: 'Hide ' + topName, keys: '⌘M', dis: tdis, act: TA((id) => this.patchWin(id, { min: true })) },
+        { label: 'Hide ' + topName, keys: '⌘M', dis: tdis, act: TA((id) => this.minimizeWin(id)) },
         { label: 'Hide Others', keys: '⌘H', dis: tdis, act: TA((id) => this.setState({ wins: s.wins.map((w) => (w.id === id ? w : Object.assign({}, w, { min: true }))) })) },
         { label: 'Show All', keys: '⇧⌘U', act: act(() => this.setState({ wins: s.wins.map((w) => Object.assign({}, w, { min: false })) })) },
         { sep: true },
@@ -10675,6 +10738,7 @@ class Component extends DCLogic {
         { label: 'PX Cursor', chk: s.cursor, keys: '⇧⌘P', act: act(() => this.setState({ cursor: !s.cursor })) },
         { label: 'Bigger Pointer', chk: !!s.bigCursor, act: act(() => this.setState({ bigCursor: !s.bigCursor })) },
         { label: 'Dock Magnification', chk: s.magnify, keys: '⇧⌘M', act: act(() => this.setState({ magnify: !s.magnify })) },
+        { label: 'Genie Effect', chk: s.minFx !== 'off', act: act(() => this.setState({ minFx: s.minFx === 'off' ? 'genie' : 'off' })) },
         { label: 'Reduce Motion', chk: !!s.reduceMotion, act: act(() => this.setState({ reduceMotion: !s.reduceMotion })) },
         { sep: true },
         { head: 'Desktop' },
